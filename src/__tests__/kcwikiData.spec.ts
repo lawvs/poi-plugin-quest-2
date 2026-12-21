@@ -4,7 +4,7 @@ import newQuestData from '../../build/kcQuestsData/quests-scn-new.json'
 describe('should version correct', () => {
   test('should KcwikiQuestData Game data version correct', () => {
     expect(version).toMatchInlineSnapshot(
-      `"3f00738844488594eec2593f784a5831386632e7"`,
+      `"6efdd26ede20ca007c87d7e2e79d35828923add8"`,
     )
   })
 })
