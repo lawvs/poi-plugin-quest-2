@@ -38,6 +38,10 @@ jobs:
       - name: Update
         run: npm test -- --updateSnapshot
 
+      - name: Generate quest data diff
+        if: github.ref == 'refs/heads/main'
+        run: node .github/scripts/quest-diff.mjs
+
       - name: Push Branch
         if: github.ref == 'refs/heads/main'
         id: push
@@ -63,17 +67,15 @@ jobs:
           COMMIT_MESSAGE: 'chore: update quest data'
           TARGET_BRANCH: 'bot/data'
 
-      - name: Get current date
-        id: date
-        run: echo "date=$(date +'%Y-%m-%d')" >> $GITHUB_OUTPUT
-
-      # see https://github.com/repo-sync/pull-request
-      - name: Create Pull Request
+      - name: Create or update data PR
         if: steps.push.outputs.createPR == 'true'
-        uses: repo-sync/pull-request@v2
-        with:
-          destination_branch: "main"
-          source_branch: "bot/data" # If blank, default: triggered branch
-          pr_title: "chore: update quest data (${{ steps.date.outputs.date }})" # Title of pull request
-          pr_body: "" # Full markdown support, requires pr_title to be set
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pr=$(gh pr list --base main --head bot/data --state open --json number --jq '.[0].number // empty')
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --body-file build/quest-diff.md
+          else
+            gh pr create --base main --head bot/data --body-file build/quest-diff.md \
+              --title "chore: update quest data ($(date +%F))"
+          fi
