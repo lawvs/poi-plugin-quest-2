@@ -1,5 +1,11 @@
 # poi-plugin-quest-info-2
 
+## 0.15.19
+
+### Patch Changes
+
+- [#345](https://github.com/lawvs/poi-plugin-quest-2/pull/345) [`46348ce`](https://github.com/lawvs/poi-plugin-quest-2/commit/46348ce3c9cf7e7452fd1e4ef16ebe55a7afb581) Thanks [@github-actions](https://github.com/apps/github-actions)! - Update quest data
+
 ## 0.15.18
 
 ### Patch Changes
