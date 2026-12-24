@@ -9,9 +9,10 @@ import { prepareDir } from './utils'
 
 const OUTPUT_PATH = path.resolve('build', 'kcanotifyGamedata')
 const URL_PREFIX =
-  'https://raw.githubusercontent.com/antest1/kcanotify-gamedata/master'
-const VERSION_URL = `${URL_PREFIX}/KCAINFO`
-const DATA_URL = `${URL_PREFIX}/files`
+  'https://raw.githubusercontent.com/antest1/kcanotify-gamedata'
+const VERSION_URL = `${URL_PREFIX}/master/KCAINFO`
+const QUEST_COMMIT = process.env.KCANOTIFY_QUEST_COMMIT
+const DATA_URL = `${URL_PREFIX}/${QUEST_COMMIT ?? 'master'}/files`
 const LANGS = ['scn', 'tcn', 'jp', 'en', 'ko'] as const
 
 const getRemoteVersion = async () => {
@@ -112,7 +113,7 @@ const main = async () => {
   const localVersion = getLocalVersion()
   if (remoteVersion === localVersion) {
     console.log('The local version is up to date. Version:', localVersion)
-    if (!args.find((v) => v === '-f' || v === '--force')) {
+    if (!QUEST_COMMIT && !args.find((v) => v === '-f' || v === '--force')) {
       return
     }
   } else {

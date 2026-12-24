@@ -29,6 +29,13 @@ jobs:
       - name: Install node modules
         uses: bahmutov/npm-install@v1
 
+      - name: Get latest Kcanotify quest commit
+        run: |
+          git clone --filter=blob:none --no-checkout --single-branch --no-tags \
+            https://github.com/antest1/kcanotify-gamedata.git "$RUNNER_TEMP/kcanotify"
+          commit=$(git -C "$RUNNER_TEMP/kcanotify" log -1 --format=%H -- 'files/quests-*.json')
+          echo "KCANOTIFY_QUEST_COMMIT=$commit" >> "$GITHUB_ENV"
+
       - name: Build
         run: npm run build
 

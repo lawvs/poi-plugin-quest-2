@@ -2,8 +2,6 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { isDeepStrictEqual } from 'node:util'
 
-const baseline = '.github/quest-revisions.json'
-const revisions = JSON.parse(readFileSync(baseline, 'utf8'))
 const report = []
 
 function questDiff(before, after) {
@@ -30,8 +28,18 @@ function questDiff(before, after) {
   return { changes, added, removed }
 }
 
-async function compare(repo, revision, files) {
-  const previous = revisions[repo]
+// The update step rewrites inline snapshots in the working tree, leaving HEAD intact.
+function snapshotCommit(source) {
+  const match = source.match(/toMatchInlineSnapshot\(\s*`"([a-f0-9]{40})"`/)
+  if (!match) throw new Error('Missing quest commit snapshot')
+  return match[1]
+}
+
+async function compare(repo, testFile, files) {
+  const previous = snapshotCommit(
+    execFileSync('git', ['show', `HEAD:${testFile}`], { encoding: 'utf8' }),
+  )
+  const revision = snapshotCommit(readFileSync(testFile, 'utf8'))
   if (previous === revision) return
 
   const sections = []
@@ -67,37 +75,23 @@ async function compare(repo, revision, files) {
   const link = `https://github.com/${repo}/compare/${previous}...${revision}`
   if (!sections.length) return
   report.push(`## ${repo} · [Full diff](${link})`, ...sections)
-  revisions[repo] = revision
 }
 
+await compare('kcwikizh/kcQuests', 'src/__tests__/kcwikiData.spec.ts', {
+  简体中文: 'quests-scn.json',
+  最新任务: 'quests-scn-new.json',
+})
+
 await compare(
-  'kcwikizh/kcQuests',
-  readFileSync('build/kcQuestsData/DATA_VERSION', 'utf8').trim(),
+  'antest1/kcanotify-gamedata',
+  'src/__tests__/kcanotifyData.spec.ts',
   {
-    简体中文: 'quests-scn.json',
-    最新任务: 'quests-scn-new.json',
+    简体中文: 'files/quests-scn.json',
+    繁體中文: 'files/quests-tcn.json',
+    日本語: 'files/quests-jp.json',
+    English: 'files/quests-en.json',
+    한국어: 'files/quests-ko.json',
   },
 )
 
-// KCAINFO.kcadata_version can stay unchanged across language updates.
-const repo = 'antest1/kcanotify-gamedata'
-const head = execFileSync(
-  'git',
-  [
-    'ls-remote',
-    '--exit-code',
-    `https://github.com/${repo}.git`,
-    'refs/heads/master',
-  ],
-  { encoding: 'utf8' },
-).split('\t')[0]
-await compare(repo, head, {
-  简体中文: 'files/quests-scn.json',
-  繁體中文: 'files/quests-tcn.json',
-  日本語: 'files/quests-jp.json',
-  English: 'files/quests-en.json',
-  한국어: 'files/quests-ko.json',
-})
-
-writeFileSync(baseline, JSON.stringify(revisions, null, 2) + '\n')
 writeFileSync('build/quest-diff.md', report.join('\n\n') || 'No quest changes.')
