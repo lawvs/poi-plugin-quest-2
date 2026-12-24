@@ -1,13 +1,31 @@
-import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { isDeepStrictEqual } from 'node:util'
 
-const report = []
+const readJSON = (file) => JSON.parse(readFileSync(file, 'utf8'))
+const { version } = readJSON('build/package/package.json')
+// The published bundle's source map includes the processed quest JSON.
+const { sources, sourcesContent } = readJSON('build/package/dist/index.js.map')
+const files = {
+  'kcQuestsData/quests-scn.json': 'Kcwiki · 简体中文',
+  'kcQuestsData/quests-scn-new.json': 'Kcwiki · New quest IDs',
+  'kcanotifyGamedata/quests-scn.json': 'Kcanotify · 简体中文',
+  'kcanotifyGamedata/quests-tcn.json': 'Kcanotify · 繁體中文',
+  'kcanotifyGamedata/quests-jp.json': 'Kcanotify · 日本語',
+  'kcanotifyGamedata/quests-en.json': 'Kcanotify · English',
+  'kcanotifyGamedata/quests-ko.json': 'Kcanotify · 한국어',
+}
+
+// The new-quest list contains IDs only. All other files are already keyed by ID.
+function byId(data) {
+  return Array.isArray(data)
+    ? Object.fromEntries(data.map((id) => [id, { id }]))
+    : data
+}
 
 function questDiff(before, after) {
-  const changes = []
   let added = 0
   let removed = 0
+  const changes = []
   for (const id of new Set([...Object.keys(before), ...Object.keys(after)])) {
     const old = before[id]
     const next = after[id]
@@ -16,7 +34,7 @@ function questDiff(before, after) {
     if (!old) added++
     if (!next) removed++
     const { code, name } = next ?? old
-    const lines = [`@@ ${id} · ${code} · ${name} @@`]
+    const lines = name ? [`@@ ${id} · ${code} · ${name} @@`] : []
     for (const key of Object.keys({ ...old, ...next })) {
       if (isDeepStrictEqual(old?.[key], next?.[key])) continue
       if (old && key in old) lines.push(`- ${key}: ${JSON.stringify(old[key])}`)
@@ -28,70 +46,29 @@ function questDiff(before, after) {
   return { changes, added, removed }
 }
 
-// The update step rewrites inline snapshots in the working tree, leaving HEAD intact.
-function snapshotCommit(source) {
-  const match = source.match(/toMatchInlineSnapshot\(\s*`"([a-f0-9]{40})"`/)
-  if (!match) throw new Error('Missing quest commit snapshot')
-  return match[1]
-}
+const report = [`## Quest changes since v${version}`]
+for (const [file, label] of Object.entries(files)) {
+  const before = JSON.parse(sourcesContent[sources.indexOf(`../build/${file}`)])
+  const after = readJSON(`build/${file}`)
+  const { changes, added, removed } = questDiff(byId(before), byId(after))
+  if (!changes.length) continue
 
-async function compare(repo, testFile, files) {
-  const previous = snapshotCommit(
-    execFileSync('git', ['show', `HEAD:${testFile}`], { encoding: 'utf8' }),
+  const title = `### ${label} · +${added} / −${removed} / ${changes.length - added - removed} modified`
+  const diff = changes.join('\n').replaceAll('```', '`` `')
+  const section = (text) => [title, '', '```diff', text, '```'].join('\n')
+  console.log(section(diff))
+  // Keep room for all seven sections in the PR. The run summary has the full diff.
+  const end = diff.lastIndexOf('\n@@ ', 7000)
+  report.push(
+    section(
+      diff.length > 7000 ? diff.slice(0, end > 0 ? end : 7000) + '\n…' : diff,
+    ),
   )
-  const revision = snapshotCommit(readFileSync(testFile, 'utf8'))
-  if (previous === revision) return
-
-  const sections = []
-  for (const [label, file] of Object.entries(files)) {
-    const [before, after] = await Promise.all(
-      [previous, revision].map(async (ref) => {
-        const url = `https://raw.githubusercontent.com/${repo}/${ref}/${file}`
-        const response = await fetch(url)
-        if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`)
-        return response.json()
-      }),
-    )
-    const { changes, added, removed } = questDiff(before, after)
-    if (!changes.length) continue
-
-    // Bound each preview so a large update cannot crowd out other languages.
-    const limit = 7000
-    const diff = changes.join('\n').replaceAll('```', '`` `')
-    const end = diff.lastIndexOf('\n@@ ', limit)
-    const preview =
-      diff.length <= limit ? diff : diff.slice(0, end > 0 ? end : limit) + '\n…'
-    sections.push(
-      [
-        `### ${label} · +${added} / −${removed} / ${changes.length - added - removed} modified`,
-        '',
-        '```diff',
-        preview,
-        '```',
-      ].join('\n'),
-    )
-  }
-
-  const link = `https://github.com/${repo}/compare/${previous}...${revision}`
-  if (!sections.length) return
-  report.push(`## ${repo} · [Full diff](${link})`, ...sections)
 }
 
-await compare('kcwikizh/kcQuests', 'src/__tests__/kcwikiData.spec.ts', {
-  简体中文: 'quests-scn.json',
-  最新任务: 'quests-scn-new.json',
-})
-
-await compare(
-  'antest1/kcanotify-gamedata',
-  'src/__tests__/kcanotifyData.spec.ts',
-  {
-    简体中文: 'files/quests-scn.json',
-    繁體中文: 'files/quests-tcn.json',
-    日本語: 'files/quests-jp.json',
-    English: 'files/quests-en.json',
-    한국어: 'files/quests-ko.json',
-  },
+if (report.length === 1) report.push('No quest changes.')
+const { GITHUB_SERVER_URL, GITHUB_REPOSITORY, GITHUB_RUN_ID } = process.env
+report.push(
+  `[Full diff](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})`,
 )
-
-writeFileSync('build/quest-diff.md', report.join('\n\n') || 'No quest changes.')
+writeFileSync('build/quest-diff.md', report.join('\n\n'))
