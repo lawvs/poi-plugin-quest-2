@@ -4,8 +4,9 @@ import type { ChangeEvent } from 'react'
 import React, { useCallback } from 'react'
 import styled from 'styled-components'
 import {
-  AdvancedFilterBuilder,
-  useAdvancedFilterPredicate,
+  PresetCollection,
+  usePresetResults,
+  type PresetResults,
 } from './filter-sphere'
 import { usePluginTranslation } from './poi/hooks'
 import { QUEST_STATUS, UnionQuest } from './questHelper'
@@ -35,17 +36,12 @@ const ToolbarWrapper = styled.div`
 const Wrapper = styled.div`
   display: flex;
   gap: 4px;
+  align-items: flex-start;
 
   & > *:first-child {
     flex: 1;
+    min-width: 0;
   }
-`
-
-// The size of the icon button is 30px height and 30px width, so we need to offset the advanced filter builder by that size to align it with the search input
-// The margin right is calculated by 30px (button width) x 2  + 4px (gap) + 4px (toolbar padding)
-const AdvancedFilterBuilderWrapper = styled.div`
-  margin-top: -35px;
-  margin-right: 68px;
 `
 
 export const SearchInput: React.FC = () => {
@@ -82,7 +78,7 @@ const SettingsPopover = () => {
   return <SettingsMain />
 }
 
-export const Toolbar = () => {
+export const Toolbar = ({ presets }: { presets?: PresetResults }) => {
   // TODO remove
   useSyncGameTagEffect()
 
@@ -96,8 +92,7 @@ export const Toolbar = () => {
   return (
     <ToolbarWrapper>
       <Wrapper>
-        {!advancedSearchMode && <SearchInput />}
-        {advancedSearchMode && <div />}
+        {presets ? <PresetCollection results={presets} /> : <SearchInput />}
         <Button
           icon={IconNames.TH_FILTERED}
           active={advancedSearchMode}
@@ -109,11 +104,7 @@ export const Toolbar = () => {
         </Popover>
       </Wrapper>
 
-      {advancedSearchMode ? (
-        <AdvancedFilterBuilderWrapper>
-          <AdvancedFilterBuilder />
-        </AdvancedFilterBuilderWrapper>
-      ) : (
+      {!advancedSearchMode && (
         <>
           <CategoryTags />
           <TypeTags />
@@ -199,13 +190,14 @@ const useToolbarFilter = (): ((quest: UnionQuest) => boolean) => {
 }
 
 export const useFilterQuest = () => {
-  const { advancedSearchMode } = useSearchMode()
   const toolbarFilter = useToolbarFilter()
-  const advancedPredicate = useAdvancedFilterPredicate()
   const quests = useQuest()
 
-  if (advancedSearchMode) {
-    return quests.filter(advancedPredicate)
+  const presets = usePresetResults(quests)
+  return {
+    quests: presets
+      ? (presets.active?.matches ?? quests)
+      : quests.filter(toolbarFilter),
+    presets,
   }
-  return quests.filter(toolbarFilter)
 }

@@ -1,95 +1,82 @@
-import type { FilterGroup } from '@fn-sphere/filter'
-import { useCallback } from 'react'
-import { useStore } from './store'
+import type { FilterGroup, FilterRule } from '@fn-sphere/filter'
 
-export const useFilterRule = () => {
-  const {
-    store: { filterRule },
-    updateStore,
-  } = useStore()
-  const setFilterRule = useCallback(
-    (val: FilterGroup | null) => updateStore({ filterRule: val }),
-    [updateStore],
-  )
-  return { filterRule, setFilterRule }
+type PresetLabel =
+  | 'Daily sorties'
+  | 'Weekly expeditions'
+  | 'Monthly arsenal'
+  | 'Previous filter'
+export type Preset = { id: string; rule: FilterGroup } & (
+  | { name: string }
+  | { nameKey: PresetLabel }
+)
+export type PresetState = {
+  filterPresets: Preset[]
+  activePresetId: string | null
 }
 
-export const useShowFilterBuilder = () => {
-  const {
-    store: { showFilterBuilder },
-    updateStore,
-  } = useStore()
-  const toggleShowFilterBuilder = useCallback(
-    () => updateStore({ showFilterBuilder: !showFilterBuilder }),
-    [showFilterBuilder, updateStore],
-  )
-  return { showFilterBuilder, toggleShowFilterBuilder }
+export type LegacyFilters = {
+  filterRule?: FilterGroup | null
+  showFilterBuilder?: boolean
 }
 
-export const useFilterPresets = () => {
-  const {
-    store: { filterPresets, activePresetId },
-    updateStore,
-  } = useStore()
-
-  const savePreset = useCallback(
-    (name: string, rule: FilterGroup) => {
-      const id = Math.random().toString(36).slice(2)
-      const next = [...filterPresets, { id, name, rule }]
-      updateStore({ filterPresets: next, activePresetId: id })
-    },
-    [filterPresets, updateStore],
+function hasCondition(rule: FilterRule): boolean {
+  if (rule.type === 'FilterGroup') return rule.conditions.some(hasCondition)
+  return (
+    rule.args.length > 0 ||
+    rule.name === 'isEmpty' ||
+    rule.name === 'isNotEmpty'
   )
+}
 
-  const updatePreset = useCallback(
-    (id: string, rule: FilterGroup) => {
-      const next = filterPresets.map((p) => (p.id === id ? { ...p, rule } : p))
-      updateStore({ filterPresets: next })
-    },
-    [filterPresets, updateStore],
-  )
+export function restorePresets(
+  saved: Partial<PresetState> & LegacyFilters,
+  examples: Preset[],
+): PresetState {
+  const { filterRule, filterPresets, activePresetId } = saved
+  // Only the old editor persisted showFilterBuilder. An empty list after migration is intentional.
+  const presets =
+    !filterPresets || (!filterPresets.length && 'showFilterBuilder' in saved)
+      ? examples
+      : filterPresets
+  const active = presets.find((p) => p.id === activePresetId)
+  // Older versions persisted unsaved changes independently of the selected preset.
+  if (
+    filterRule &&
+    hasCondition(filterRule) &&
+    JSON.stringify(filterRule) !== JSON.stringify(active?.rule)
+  ) {
+    const previous: Preset = {
+      id: 'previous-filter',
+      nameKey: 'Previous filter',
+      rule: filterRule,
+    }
+    return {
+      filterPresets: [...presets, previous],
+      activePresetId: previous.id,
+    }
+  }
+  return { filterPresets: presets, activePresetId: active?.id ?? null }
+}
 
-  const switchPreset = useCallback(
-    (id: string) => {
-      const preset = filterPresets.find((p) => p.id === id)
-      if (!preset) return null
-      updateStore({ activePresetId: id, filterRule: preset.rule })
-      return preset.rule
-    },
-    [filterPresets, updateStore],
-  )
-
-  const deletePreset = useCallback(
-    (id: string) => {
-      const next = filterPresets.filter((p) => p.id !== id)
-      updateStore({
-        filterPresets: next,
-        activePresetId: activePresetId === id ? null : activePresetId,
-      })
-    },
-    [filterPresets, activePresetId, updateStore],
-  )
-
-  const renamePreset = useCallback(
-    (id: string, name: string) => {
-      const next = filterPresets.map((p) => (p.id === id ? { ...p, name } : p))
-      updateStore({ filterPresets: next })
-    },
-    [filterPresets, updateStore],
-  )
-
-  const clearActivePreset = useCallback(() => {
-    updateStore({ activePresetId: null })
-  }, [updateStore])
-
+export function savePreset(
+  { filterPresets }: PresetState,
+  preset: Preset,
+): PresetState {
+  const exists = filterPresets.some((p) => p.id === preset.id)
   return {
-    presets: filterPresets,
-    activePresetId,
-    savePreset,
-    updatePreset,
-    renamePreset,
-    switchPreset,
-    deletePreset,
-    clearActivePreset,
+    filterPresets: exists
+      ? filterPresets.map((p) => (p.id === preset.id ? preset : p))
+      : [...filterPresets, preset],
+    activePresetId: preset.id,
+  }
+}
+
+export function deletePreset(
+  { filterPresets, activePresetId }: PresetState,
+  id: string,
+): PresetState {
+  return {
+    filterPresets: filterPresets.filter((p) => p.id !== id),
+    activePresetId: activePresetId === id ? null : activePresetId,
   }
 }

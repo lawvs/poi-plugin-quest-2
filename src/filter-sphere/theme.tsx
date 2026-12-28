@@ -151,8 +151,8 @@ export const blueprintTheme = createFilterTheme({
 
       const text =
         rule.op === 'or'
-          ? getLocaleText('operatorOr')
-          : getLocaleText('operatorAnd')
+          ? getLocaleText('Match any')
+          : getLocaleText('Match all')
 
       const handleToggleGroupOp = useCallback(() => {
         toggleGroupOp()
@@ -182,9 +182,10 @@ export const blueprintTheme = createFilterTheme({
               alignItems: 'start',
               flexDirection: 'column',
               gap: 8,
+              maxWidth: '100%',
             }}
           >
-            <Button icon={IconNames.Anchor} onClick={handleToggleGroupOp}>
+            <Button icon={IconNames.Filter} onClick={handleToggleGroupOp}>
               {text}
             </Button>
             {children}
@@ -193,6 +194,7 @@ export const blueprintTheme = createFilterTheme({
               style={{
                 display: 'flex',
                 gap: 8,
+                flexWrap: 'wrap',
               }}
             >
               <Button icon={IconNames.Add} onClick={handleAddCondition}>
