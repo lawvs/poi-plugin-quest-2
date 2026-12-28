@@ -1,7 +1,7 @@
 import { kcanotifyGameData, version } from '../../build/kcanotifyGamedata'
 
 test('should Kcanotify Game data version correct', () => {
-  expect(version).toMatchInlineSnapshot(`"2026112501"`)
+  expect(version).toMatchInlineSnapshot(`"2026122801"`)
 })
 
 describe('should format correct', () => {
