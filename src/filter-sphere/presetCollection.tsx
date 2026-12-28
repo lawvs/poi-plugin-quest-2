@@ -82,13 +82,7 @@ function PresetMenu({
           </Menu>
         }
       >
-        <Button
-          variant="minimal"
-          size="small"
-          icon="more"
-          title={title}
-          aria-label={title}
-        />
+        <Button minimal small icon="more" title={title} aria-label={title} />
       </Popover>
     </More>
   )
@@ -99,19 +93,21 @@ export function PresetCollection({ results }: { results: PresetResults }) {
   const { store, updateStore } = useStore()
   const [action, open] = useState<PresetAction>()
   const { active, items, rows } = results
+  // poi supplies Blueprint at runtime. Early v5 Tags only support rightIcon.
   const add = t('New preset')
   return (
     <>
       <Presets>
         <Tag
           round
-          size="large"
+          large
+          interactive
           minimal={!!active}
           intent={!active ? 'primary' : 'none'}
           role="button"
           aria-pressed={!active}
           onClick={() => updateStore({ activePresetId: null })}
-          endIcon={<Count>{rows.length}</Count>}
+          rightIcon={<Count>{rows.length}</Count>}
         >
           {t('All')}
         </Tag>
@@ -121,7 +117,8 @@ export function PresetCollection({ results }: { results: PresetResults }) {
             <Tag
               key={item.preset.id}
               round
-              size="large"
+              large
+              interactive={!selected}
               minimal={!selected}
               intent={selected ? 'primary' : 'none'}
               title={item.summary}
@@ -132,7 +129,7 @@ export function PresetCollection({ results }: { results: PresetResults }) {
                   ? undefined
                   : () => updateStore({ activePresetId: item.preset.id })
               }
-              endIcon={
+              rightIcon={
                 selected ? (
                   <PresetMenu name={item.name} open={open} />
                 ) : (
@@ -146,7 +143,8 @@ export function PresetCollection({ results }: { results: PresetResults }) {
         })}
         <Tag
           round
-          size="large"
+          large
+          interactive
           minimal
           role="button"
           aria-label={add}
@@ -155,7 +153,7 @@ export function PresetCollection({ results }: { results: PresetResults }) {
           onClick={() => open('New preset')}
         />
       </Presets>
-      {action && (
+      {action && (active || action === 'New preset') && (
         <PresetDialog
           action={action}
           results={results}

@@ -19,8 +19,9 @@ export type LegacyFilters = {
   showFilterBuilder?: boolean
 }
 
-function hasCondition(rule: FilterRule): boolean {
-  if (rule.type === 'FilterGroup') return rule.conditions.some(hasCondition)
+// Preserve partially filled drafts as well. The editor validates them on save.
+function hasDraftInput(rule: FilterRule): boolean {
+  if (rule.type === 'FilterGroup') return rule.conditions.some(hasDraftInput)
   return (
     rule.args.length > 0 ||
     rule.name === 'isEmpty' ||
@@ -42,7 +43,7 @@ export function restorePresets(
   // Older versions persisted unsaved changes independently of the selected preset.
   if (
     filterRule &&
-    hasCondition(filterRule) &&
+    hasDraftInput(filterRule) &&
     JSON.stringify(filterRule) !== JSON.stringify(active?.rule)
   ) {
     const previous: Preset = {

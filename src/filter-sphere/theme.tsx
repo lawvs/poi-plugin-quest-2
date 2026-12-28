@@ -80,6 +80,16 @@ const MultipleSelect: FilterTheme['components']['MultipleSelect'] = <T,>(
         item.label.toLowerCase().includes(query.toLowerCase())
       }
       popoverProps={{ minimal: true }}
+      popoverTargetProps={{
+        onKeyDown: (event) => {
+          // Closing the choices must not discard the draft in the parent dialog.
+          if (
+            event.key === 'Escape' &&
+            event.currentTarget.getAttribute('aria-expanded') === 'true'
+          )
+            event.stopPropagation()
+        },
+      }}
       placeholder=""
     />
   )
