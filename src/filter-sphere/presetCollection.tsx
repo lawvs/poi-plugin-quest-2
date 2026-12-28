@@ -1,5 +1,7 @@
 import {
   Button,
+  Classes,
+  Icon,
   Menu,
   MenuDivider,
   MenuItem,
@@ -26,7 +28,7 @@ const Presets = styled.div`
 `
 const Count = styled.span`
   display: inline-block;
-  min-width: 24px;
+  min-width: 16px;
   text-align: center;
   font-variant-numeric: tabular-nums;
   font-size: 0.88em;
@@ -35,9 +37,19 @@ const Count = styled.span`
 const More = styled.span`
   display: inline-flex;
   flex-shrink: 0;
+  width: 16px;
   margin-block: -2px;
-  button {
+
+  button.${Classes.BUTTON}.${Classes.MINIMAL} {
     border-radius: 50%;
+    color: inherit;
+    transition: background-color 120ms ease;
+
+    &:hover,
+    &:focus-visible,
+    &[aria-expanded='true'] {
+      background-color: rgba(0, 0, 0, 0.22);
+    }
   }
 `
 
@@ -59,7 +71,7 @@ function PresetMenu({
       <Popover
         minimal
         placement="bottom-end"
-        modifiers={{ offset: { options: { offset: [0, 7] } } }}
+        modifiers={{ offset: { enabled: true, options: { offset: [0, 7] } } }}
         content={
           <Menu style={{ minWidth: 150 }}>
             <MenuItem
@@ -82,7 +94,13 @@ function PresetMenu({
           </Menu>
         }
       >
-        <Button minimal small icon="more" title={title} aria-label={title} />
+        <Button
+          minimal
+          small
+          icon={<Icon icon="more" size={14} style={{ color: 'inherit' }} />}
+          title={title}
+          aria-label={title}
+        />
       </Popover>
     </More>
   )

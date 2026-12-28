@@ -34,9 +34,4 @@ export const defaultPresets: Preset[] = [
     nameKey: 'Weekly expeditions',
     rule: example('Weekly', 'Expedition'),
   },
-  {
-    id: 'monthly-arsenal',
-    nameKey: 'Monthly arsenal',
-    rule: example('Monthly', 'Arsenal'),
-  },
 ]
