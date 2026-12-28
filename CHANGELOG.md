@@ -1,5 +1,15 @@
 # poi-plugin-quest-info-2
 
+## 0.16.0
+
+### Minor Changes
+
+- [#350](https://github.com/lawvs/poi-plugin-quest-2/pull/350) [`b3a6265`](https://github.com/lawvs/poi-plugin-quest-2/commit/b3a6265a94c88fa4bd075b9d192ac52e2b66bd7d) Thanks [@lawvs](https://github.com/lawvs)! - Switch advanced quest filters with one click. Start with two removable presets, or create, edit, rename and delete your own from the preset bar.
+
+### Patch Changes
+
+- [#348](https://github.com/lawvs/poi-plugin-quest-2/pull/348) [`8d29aff`](https://github.com/lawvs/poi-plugin-quest-2/commit/8d29aff7b4557abbf5de06ceba0c457476159a8f) Thanks [@github-actions](https://github.com/apps/github-actions)! - Update quest data
+
 ## 0.15.19
 
 ### Patch Changes
