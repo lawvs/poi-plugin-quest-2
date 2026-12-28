@@ -1,10 +1,9 @@
-import { OverlaysProvider, Text } from '@blueprintjs/core'
+import { Classes, OverlaysProvider, Text } from '@blueprintjs/core'
 import React, { StrictMode } from 'react'
 import styled from 'styled-components'
 
 import { Toolbar, useFilterQuest } from './Toolbar'
 import { QuestList } from './components/QuestList'
-import { AdvancedFilterProvider } from './filter-sphere'
 import { usePluginTranslation } from './poi/hooks'
 import { StoreProvider } from './store'
 
@@ -13,6 +12,7 @@ const Container = styled.div`
   flex: 1;
   flex-direction: column;
   height: 100%;
+  position: relative;
   overflow: hidden;
   user-select: text;
 
@@ -21,19 +21,31 @@ const Container = styled.div`
   }
 `
 
-const CountText = styled(Text)`
+const CountText = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
   margin: 0 8px;
 `
 
 const Main: React.FC = () => {
   const { t } = usePluginTranslation()
-  const quests = useFilterQuest()
+  const { quests, presets } = useFilterQuest()
+  const summary = presets?.active?.summary
 
   return (
     <>
-      <Toolbar></Toolbar>
-      <CountText>{t('TotalQuests', { number: quests.length })}</CountText>
-      <QuestList quests={quests}></QuestList>
+      <Toolbar presets={presets} />
+      <CountText>
+        {summary && (
+          <Text className={Classes.TEXT_MUTED} ellipsize title={summary}>
+            {summary}
+          </Text>
+        )}
+        {t('TotalQuests', { number: quests.length })}
+      </CountText>
+      <QuestList key={presets?.active?.preset.id} quests={quests} />
     </>
   )
 }
@@ -42,11 +54,9 @@ export const App = () => (
   <StrictMode>
     <StoreProvider>
       <OverlaysProvider>
-        <AdvancedFilterProvider>
-          <Container>
-            <Main></Main>
-          </Container>
-        </AdvancedFilterProvider>
+        <Container>
+          <Main></Main>
+        </Container>
       </OverlaysProvider>
     </StoreProvider>
   </StrictMode>

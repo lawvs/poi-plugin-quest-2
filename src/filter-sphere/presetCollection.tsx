@@ -1,241 +1,191 @@
-import { Button, InputGroup, Popover, Tag } from '@blueprintjs/core'
-import { IconNames } from '@blueprintjs/icons'
-import React, { cloneElement, useCallback, useRef, useState } from 'react'
+import {
+  Button,
+  Classes,
+  Icon,
+  Menu,
+  MenuDivider,
+  MenuItem,
+  Popover,
+  Tag,
+} from '@blueprintjs/core'
+import React, { useState } from 'react'
 import styled from 'styled-components'
 import { usePluginTranslation } from '../poi/hooks'
-import { toast } from '../poi/utils'
-import { useFilterPresets, useShowFilterBuilder } from '../store/advancedFilter'
-import { useAdvancedFilterContext } from './context'
-import type { FilterGroup } from '@fn-sphere/filter'
-import { countNumberOfRules } from '@fn-sphere/filter'
+import { useStore } from '../store'
+import { deletePreset, savePreset } from '../store/advancedFilter'
+import type { PresetResults } from './index'
+import { PresetDialog, type PresetAction } from './presetDialog'
 
-const PresetsWrapper = styled.div`
+const Presets = styled.div`
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 40vh;
+  overflow-y: auto;
+  padding: 2px;
+  margin: -2px;
 `
-
-const PopoverContent = styled.div`
-  display: flex;
-  gap: 4px;
-  padding: 8px;
+const Count = styled.span`
+  display: inline-block;
+  min-width: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.88em;
+  opacity: 0.8;
 `
+const More = styled.span`
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 16px;
+  margin-block: -2px;
 
-const NameInputPopover = ({
-  defaultName,
-  placeholder,
-  onConfirm,
-  children,
-}: {
-  defaultName?: string
-  placeholder?: string
-  onConfirm: (name: string) => void
-  children: React.ReactElement
-}) => {
-  const [isOpen, setIsOpen] = useState(false)
-  const [name, setName] = useState('')
-  const inputRef = useRef<HTMLInputElement>(null)
+  button.${Classes.BUTTON}.${Classes.MINIMAL} {
+    border-radius: 50%;
+    color: inherit;
+    transition: background-color 120ms ease;
 
-  const handleConfirm = useCallback(() => {
-    const trimmed = name.trim()
-    if (!trimmed) return
-    onConfirm(trimmed)
-    setIsOpen(false)
-    setName('')
-  }, [name, onConfirm])
-
-  return (
-    <Popover
-      isOpen={isOpen}
-      onClose={() => setIsOpen(false)}
-      onOpened={() => inputRef.current?.focus()}
-      placement="bottom"
-      content={
-        <PopoverContent>
-          <InputGroup
-            inputRef={inputRef}
-            size="small"
-            placeholder={placeholder}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => {
-              if (
-                e.key === 'Enter' &&
-                !e.shiftKey &&
-                !e.nativeEvent.isComposing
-              )
-                handleConfirm()
-            }}
-          />
-          <Button
-            size="small"
-            intent="primary"
-            icon={IconNames.TICK}
-            onClick={handleConfirm}
-          />
-        </PopoverContent>
-      }
-    >
-      {cloneElement(children, {
-        onClick: () => {
-          setName(defaultName ?? '')
-          setIsOpen(true)
-        },
-      })}
-    </Popover>
-  )
-}
-
-type Preset = { id: string; name: string; rule: FilterGroup }
-
-const PresetTag = ({
-  preset,
-  isActive,
-  onSwitch,
-  onRename,
-  onDelete,
-}: {
-  preset: Preset
-  isActive: boolean
-  onSwitch: (id: string) => void
-  onRename: (id: string, name: string) => void
-  onDelete: (id: string) => void
-}) => {
-  const { t } = usePluginTranslation()
-
-  const tag = (
-    <Tag
-      icon={IconNames.Tag}
-      intent={isActive ? 'primary' : 'none'}
-      interactive={true}
-      onClick={isActive ? undefined : () => onSwitch(preset.id)}
-      onRemove={(e) => {
-        e.stopPropagation()
-        onDelete(preset.id)
-      }}
-    >
-      {preset.name}
-      {countNumberOfRules(preset.rule) > 0 &&
-        ` (${countNumberOfRules(preset.rule)})`}
-    </Tag>
-  )
-
-  if (isActive) {
-    return (
-      <NameInputPopover
-        defaultName={preset.name}
-        placeholder={t('Preset name')}
-        onConfirm={(name) => onRename(preset.id, name)}
-      >
-        {tag}
-      </NameInputPopover>
-    )
+    &:hover,
+    &:focus-visible,
+    &[aria-expanded='true'] {
+      background-color: rgba(0, 0, 0, 0.22);
+    }
   }
+`
 
-  return tag
-}
-
-const UpdatePresetButton = ({ onUpdate }: { onUpdate: () => void }) => {
+function PresetMenu({
+  name,
+  open,
+}: {
+  name: string
+  open: (action: PresetAction) => void
+}) {
   const { t } = usePluginTranslation()
+  const title = t('Manage preset {{name}}', { name })
+  // Tag handles Enter and Space even when it is not interactive.
   return (
-    <Button
-      size="small"
-      variant="minimal"
-      icon={IconNames.FLOPPY_DISK}
-      onClick={onUpdate}
+    <More
+      onKeyDown={(e) => e.stopPropagation()}
+      onKeyUp={(e) => e.stopPropagation()}
     >
-      {t('Update Preset')}
-    </Button>
+      <Popover
+        minimal
+        placement="bottom-end"
+        modifiers={{ offset: { enabled: true, options: { offset: [0, 7] } } }}
+        content={
+          <Menu style={{ minWidth: 150 }}>
+            <MenuItem
+              icon="edit"
+              text={t('Edit rules')}
+              onClick={() => open('Edit rules')}
+            />
+            <MenuItem
+              icon="annotation"
+              text={t('Rename')}
+              onClick={() => open('Rename')}
+            />
+            <MenuDivider />
+            <MenuItem
+              icon="trash"
+              intent="danger"
+              text={t('Delete preset')}
+              onClick={() => open('Delete preset')}
+            />
+          </Menu>
+        }
+      >
+        <Button
+          minimal
+          small
+          icon={<Icon icon="more" size={14} style={{ color: 'inherit' }} />}
+          title={title}
+          aria-label={title}
+        />
+      </Popover>
+    </More>
   )
 }
 
-export const PresetCollection = () => {
+export function PresetCollection({ results }: { results: PresetResults }) {
   const { t } = usePluginTranslation()
-  const { filterRule, reset } = useAdvancedFilterContext()
-  const { showFilterBuilder, toggleShowFilterBuilder } = useShowFilterBuilder()
-  const {
-    presets,
-    activePresetId,
-    savePreset,
-    updatePreset,
-    renamePreset,
-    switchPreset,
-    deletePreset,
-    clearActivePreset,
-  } = useFilterPresets()
-
-  const handleSaveNew = useCallback(
-    (name: string) => {
-      savePreset(name, filterRule)
-    },
-    [filterRule, savePreset],
-  )
-
-  const handleUpdate = useCallback(() => {
-    if (!activePresetId) return
-    updatePreset(activePresetId, filterRule)
-    toast(t('Preset updated'))
-  }, [activePresetId, filterRule, updatePreset, t])
-
-  const handleSwitch = useCallback(
-    (id: string) => {
-      const rule = switchPreset(id)
-      if (rule) {
-        reset(rule)
-      }
-    },
-    [switchPreset, reset],
-  )
-
-  const handleClear = useCallback(() => {
-    reset()
-    clearActivePreset()
-  }, [reset, clearActivePreset])
-
+  const { store, updateStore } = useStore()
+  const [action, open] = useState<PresetAction>()
+  const { active, items, rows } = results
+  // poi supplies Blueprint at runtime. Early v5 Tags only support rightIcon.
+  const add = t('New preset')
   return (
-    <PresetsWrapper>
-      {presets.map((preset) => (
-        <PresetTag
-          key={preset.id}
-          preset={preset}
-          isActive={activePresetId === preset.id}
-          onSwitch={handleSwitch}
-          onRename={renamePreset}
-          onDelete={deletePreset}
-        />
-      ))}
-      {activePresetId ? (
-        <UpdatePresetButton onUpdate={handleUpdate} />
-      ) : (
-        <NameInputPopover
-          placeholder={t('Preset name')}
-          onConfirm={handleSaveNew}
+    <>
+      <Presets>
+        <Tag
+          round
+          large
+          interactive
+          minimal={!!active}
+          intent={!active ? 'primary' : 'none'}
+          role="button"
+          aria-pressed={!active}
+          onClick={() => updateStore({ activePresetId: null })}
+          rightIcon={<Count>{rows.length}</Count>}
         >
-          <Button size="small" variant="minimal" icon={IconNames.FLOPPY_DISK}>
-            {t('Save Preset')}
-          </Button>
-        </NameInputPopover>
-      )}
-      {activePresetId && (
-        <Button
-          size="small"
-          variant="minimal"
-          icon={IconNames.RESET}
-          onClick={handleClear}
-        >
-          {t('Clear')}
-        </Button>
-      )}
-      {(activePresetId || !showFilterBuilder) && (
-        <Button
-          size="small"
-          variant="minimal"
-          icon={showFilterBuilder ? IconNames.EyeOpen : IconNames.EyeOff}
-          active={!showFilterBuilder}
-          onClick={toggleShowFilterBuilder}
+          {t('All')}
+        </Tag>
+        {items.map((item) => {
+          const selected = item === active
+          return (
+            <Tag
+              key={item.preset.id}
+              round
+              large
+              interactive={!selected}
+              minimal={!selected}
+              intent={selected ? 'primary' : 'none'}
+              title={item.summary}
+              role={selected ? 'group' : 'button'}
+              aria-current={selected || undefined}
+              onClick={
+                selected
+                  ? undefined
+                  : () => updateStore({ activePresetId: item.preset.id })
+              }
+              rightIcon={
+                selected ? (
+                  <PresetMenu name={item.name} open={open} />
+                ) : (
+                  <Count>{item.matches.length}</Count>
+                )
+              }
+            >
+              {item.name}
+            </Tag>
+          )
+        })}
+        <Tag
+          round
+          large
+          interactive
+          minimal
+          role="button"
+          aria-label={add}
+          title={add}
+          icon="plus"
+          onClick={() => open('New preset')}
+        />
+      </Presets>
+      {action && (active || action === 'New preset') && (
+        <PresetDialog
+          action={action}
+          results={results}
+          onClose={() => open(undefined)}
+          onSave={(preset) => {
+            updateStore(savePreset(store, preset))
+            open(undefined)
+          }}
+          onDelete={(id) => {
+            updateStore(deletePreset(store, id))
+            open(undefined)
+          }}
         />
       )}
-    </PresetsWrapper>
+    </>
   )
 }

@@ -6,8 +6,9 @@ import React, {
   useContext,
   useState,
 } from 'react'
-import { useMount, useUpdateEffect } from 'react-use'
-import type { FilterGroup } from '@fn-sphere/filter'
+import { useUpdateEffect } from 'react-use'
+import { defaultPresets } from '../filter-sphere/presets'
+import { type LegacyFilters, restorePresets } from './advancedFilter'
 import type { QUEST_DATA } from '../../build'
 import { PACKAGE_NAME } from '../poi/env'
 import { yes } from '../utils'
@@ -46,14 +47,8 @@ export const initialState = {
   preferKcwikiData: true,
   dataSource: null as DataSource | null,
   advancedSearchMode: false,
-  filterRule: null as FilterGroup | null,
-  filterPresets: [] as Array<{
-    id: string
-    name: string
-    rule: FilterGroup
-  }>,
+  filterPresets: defaultPresets,
   activePresetId: null as string | null,
-  showFilterBuilder: true,
 }
 
 export type State = typeof initialState
@@ -61,19 +56,22 @@ export type State = typeof initialState
 // Persist state
 const STORAGE_KEY = PACKAGE_NAME
 
-const useStorage = <T,>(initialValue: T) => {
-  const [state, setState] = useState<T>(initialValue)
-  // Load storage at mount
-  useMount(() => {
+const useStorage = () => {
+  const [state, setState] = useState<State>(() => {
     try {
-      const stringStore = localStorage.getItem(STORAGE_KEY)
-      if (stringStore == null) {
-        return
+      const saved = getStorage()
+      if (!saved) return initialState
+      const settings = { ...saved }
+      delete settings.filterRule
+      delete settings.showFilterBuilder
+      return {
+        ...initialState,
+        ...settings,
+        ...restorePresets(saved, defaultPresets),
       }
-      const parsedStorage: T = JSON.parse(stringStore)
-      setState({ ...initialState, ...parsedStorage })
     } catch (error) {
       console.error('Failed to load storage', error)
+      return initialState
     }
   })
 
@@ -91,14 +89,14 @@ export const getStorage = () => {
   if (stringStore == null) {
     return
   }
-  return JSON.parse(stringStore) as State
+  return JSON.parse(stringStore) as State & LegacyFilters
 }
 
 const StateContext = createContext<State>(initialState)
 const SetStateContext = createContext<Dispatch<SetStateAction<State>>>(() => {})
 
 export const StoreProvider = ({ children }: { children?: React.ReactNode }) => {
-  const [state, setState] = useStorage<State>(initialState)
+  const [state, setState] = useStorage()
   return (
     <GameQuestProvider>
       <SetStateContext.Provider value={setState}>

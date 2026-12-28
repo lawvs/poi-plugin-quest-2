@@ -80,6 +80,16 @@ const MultipleSelect: FilterTheme['components']['MultipleSelect'] = <T,>(
         item.label.toLowerCase().includes(query.toLowerCase())
       }
       popoverProps={{ minimal: true }}
+      popoverTargetProps={{
+        onKeyDown: (event) => {
+          // Closing the choices must not discard the draft in the parent dialog.
+          if (
+            event.key === 'Escape' &&
+            event.currentTarget.getAttribute('aria-expanded') === 'true'
+          )
+            event.stopPropagation()
+        },
+      }}
       placeholder=""
     />
   )
@@ -151,8 +161,8 @@ export const blueprintTheme = createFilterTheme({
 
       const text =
         rule.op === 'or'
-          ? getLocaleText('operatorOr')
-          : getLocaleText('operatorAnd')
+          ? getLocaleText('Match any')
+          : getLocaleText('Match all')
 
       const handleToggleGroupOp = useCallback(() => {
         toggleGroupOp()
@@ -182,9 +192,10 @@ export const blueprintTheme = createFilterTheme({
               alignItems: 'start',
               flexDirection: 'column',
               gap: 8,
+              maxWidth: '100%',
             }}
           >
-            <Button icon={IconNames.Anchor} onClick={handleToggleGroupOp}>
+            <Button icon={IconNames.Filter} onClick={handleToggleGroupOp}>
               {text}
             </Button>
             {children}
@@ -193,6 +204,7 @@ export const blueprintTheme = createFilterTheme({
               style={{
                 display: 'flex',
                 gap: 8,
+                flexWrap: 'wrap',
               }}
             >
               <Button icon={IconNames.Add} onClick={handleAddCondition}>
