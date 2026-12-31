@@ -3,7 +3,6 @@ allowBuilds:
   '@swc/core': false
   core-js-pure: false
   esbuild: true
-# Temporarily exempt eslint-config-prettier@10.3.0 (published 2026-12-31) from pnpm's minimumReleaseAge check;
-# safe to remove once it ages past the threshold or after migrating off ESLint/Prettier.
+# Safe to remove after 2027-01-01 (default minimumReleaseAge is 1 day).
 minimumReleaseAgeExclude:
   - eslint-config-prettier@10.3.0
