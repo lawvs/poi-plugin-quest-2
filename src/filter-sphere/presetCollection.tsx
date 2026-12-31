@@ -65,8 +65,8 @@ function PresetMenu({
   // Tag handles Enter and Space even when it is not interactive.
   return (
     <More
-      onKeyDown={(e) => e.stopPropagation()}
-      onKeyUp={(e) => e.stopPropagation()}
+      onKeyDown={(e: React.KeyboardEvent) => e.stopPropagation()}
+      onKeyUp={(e: React.KeyboardEvent) => e.stopPropagation()}
     >
       <Popover
         minimal
