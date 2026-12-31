@@ -1,3 +1,4 @@
+import { describe, expect, test } from 'vitest'
 import { kcwikiGameData, version } from '../../build/kcQuestsData'
 import newQuestData from '../../build/kcQuestsData/quests-scn-new.json'
 

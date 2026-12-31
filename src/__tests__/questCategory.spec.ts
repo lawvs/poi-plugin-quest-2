@@ -1,3 +1,4 @@
+import { describe, expect, test } from 'vitest'
 import { kcwikiGameData } from '../../build/kcQuestsData'
 import { kcanotifyGameData } from '../../build/kcanotifyGamedata'
 import questCategory from '../../build/questCategory.json'

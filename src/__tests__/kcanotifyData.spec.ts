@@ -1,3 +1,4 @@
+import { describe, expect, test } from 'vitest'
 import { kcanotifyGameData, version } from '../../build/kcanotifyGamedata'
 
 test('should Kcanotify Game data version correct', () => {

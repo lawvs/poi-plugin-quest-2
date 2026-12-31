@@ -40,7 +40,7 @@ jobs:
         run: pnpm run lint --deny-warnings && pnpm run format:check
 
       - name: Update
-        run: pnpm test --updateSnapshot
+        run: pnpm test -u
 
       - name: Push Branch
         if: github.ref == 'refs/heads/main'
