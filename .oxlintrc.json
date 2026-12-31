@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "react", "unicorn", "oxc"],
+  "plugins": ["typescript", "react", "unicorn", "oxc", "import"],
   "categories": {
     "correctness": "error"
   },
@@ -20,6 +20,7 @@
     ".claude/**"
   ],
   "rules": {
+    "import/no-cycle": "error",
     "no-var": "error",
     "prefer-const": "error",
     "no-console": ["warn", { "allow": ["warn", "error"] }],
