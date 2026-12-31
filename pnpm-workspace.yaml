@@ -3,6 +3,3 @@ allowBuilds:
   '@swc/core': false
   core-js-pure: false
   esbuild: true
-# Safe to remove after 2027-01-01 (default minimumReleaseAge is 1 day).
-minimumReleaseAgeExclude:
-  - eslint-config-prettier@10.3.0

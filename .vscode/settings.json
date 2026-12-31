@@ -4,13 +4,7 @@
     "source.organizeImports": "explicit",
     "source.fixAll": "explicit"
   },
-  "npm.packageManager": "npm",
-  "cSpell.words": [
-    "Kcanotify",
-    "Kcwiki",
-    "moize"
-  ],
-  "i18n-ally.localesPaths": [
-    "i18n"
-  ]
+  "npm.packageManager": "pnpm",
+  "cSpell.words": ["Kcanotify", "Kcwiki", "moize"],
+  "i18n-ally.localesPaths": ["i18n"]
 }

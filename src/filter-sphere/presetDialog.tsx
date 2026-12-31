@@ -22,7 +22,10 @@ import { filterableQuestSchema } from './schema'
 import { blueprintTheme } from './theme'
 
 export type PresetAction =
-  'New preset' | 'Edit rules' | 'Rename' | 'Delete preset'
+  | 'New preset'
+  | 'Edit rules'
+  | 'Rename'
+  | 'Delete preset'
 
 const Body = styled(DialogBody)`
   overflow-wrap: anywhere;
