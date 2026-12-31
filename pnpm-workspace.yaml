@@ -1,0 +1,7 @@
+allowBuilds:
+  '@parcel/watcher': false
+  '@swc/core': false
+  core-js-pure: false
+  esbuild: true
+minimumReleaseAgeExclude:
+  - eslint-config-prettier@10.3.0

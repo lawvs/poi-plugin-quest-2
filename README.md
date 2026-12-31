@@ -26,14 +26,14 @@ Paste `poi-plugin-quest-info-2` in the plugins tab and click the install button.
 
 ```sh
 # Install dependencies
-npm install
+pnpm install
 
 # Download game data from github and convert assets to base64
 # try set `http_proxy` or `https_proxy` as environment when download fail
-npm run build
+pnpm run build
 
 # Run the plugin in web environment
-npm run storybook
+pnpm run storybook
 ```
 
 ## Thanks
