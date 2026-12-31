@@ -9,7 +9,6 @@ import { IconNames } from '@blueprintjs/icons'
 import { MultiSelect } from '@blueprintjs/select'
 import type { ChangeEvent } from 'react'
 import React, { useCallback, useMemo } from 'react'
-import type { MultiSelectProps } from '@fn-sphere/filter/dist/views/components'
 import {
   createFilterTheme,
   type FilterTheme,
@@ -18,18 +17,15 @@ import {
   useView,
 } from '@fn-sphere/filter'
 
-type Option<T> = { value: T; label: string }
-
-const MultipleSelect: FilterTheme['components']['MultipleSelect'] = <T,>(
-  props: MultiSelectProps<T>,
-) => {
+const MultipleSelect: FilterTheme['components']['MultipleSelect'] = (props) => {
   const options = props.options ?? []
+  type SelectOption = (typeof options)[number]
   const value = useMemo(() => props.value ?? [], [props.value])
   const onChange = props.onChange
   const selectedOptions = options.filter((opt) => value.includes(opt.value))
 
   const handleItemSelect = useCallback(
-    (item: Option<T>) => {
+    (item: SelectOption) => {
       const isSelected = value.includes(item.value)
       const next = isSelected
         ? value.filter((v) => v !== item.value)
@@ -53,7 +49,7 @@ const MultipleSelect: FilterTheme['components']['MultipleSelect'] = <T,>(
   }, [onChange])
 
   return (
-    <MultiSelect<Option<T>>
+    <MultiSelect<SelectOption>
       items={options}
       selectedItems={selectedOptions}
       onItemSelect={handleItemSelect}

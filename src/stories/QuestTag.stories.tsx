@@ -1,13 +1,7 @@
-import type { Meta, Story } from '@storybook/react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import React from 'react'
 import styled from 'styled-components'
 import { QuestTag } from '../components/QuestTag'
-
-export default {
-  title: 'QuestTag',
-  component: QuestTag,
-  argTypes: {},
-} as Meta
 
 const Spacing = styled.div`
   * + * {
@@ -15,31 +9,43 @@ const Spacing = styled.div`
   }
 `
 
-const Template: Story<{ list: Parameters<typeof QuestTag>[0][] }> = (args) => (
-  <Spacing>
-    {args.list.map((tag) => (
-      <QuestTag key={tag.code} {...tag} />
-    ))}
-  </Spacing>
-)
+type QuestTagListArgs = { list: Parameters<typeof QuestTag>[0][] }
 
-export const Main = Template
-Main.args = {
-  list: [
-    {
-      code: 'A1',
-    },
-    {
-      code: 'A2',
-    },
-    {
-      code: 'B1',
-    },
-    {
-      code: 'B2',
-    },
-    {
-      code: 'A0', // Unknown quest
-    },
-  ],
+const meta: Meta<QuestTagListArgs> = {
+  title: 'QuestTag',
+  component: QuestTag as unknown as React.ComponentType<QuestTagListArgs>,
+  argTypes: {},
+  render: (args) => (
+    <Spacing>
+      {args.list.map((tag) => (
+        <QuestTag key={tag.code} {...tag} />
+      ))}
+    </Spacing>
+  ),
+}
+
+export default meta
+
+type Story = StoryObj<QuestTagListArgs>
+
+export const Main: Story = {
+  args: {
+    list: [
+      {
+        code: 'A1',
+      },
+      {
+        code: 'A2',
+      },
+      {
+        code: 'B1',
+      },
+      {
+        code: 'B2',
+      },
+      {
+        code: 'A0', // Unknown quest
+      },
+    ],
+  },
 }

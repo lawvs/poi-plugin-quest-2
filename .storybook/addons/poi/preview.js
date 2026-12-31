@@ -1,17 +1,10 @@
 // @ts-check
+import { MINIMAL_VIEWPORTS } from 'storybook/viewport'
 import { withPoiTheme, POI_THEMES } from './themes'
-
-let MINIMAL_VIEWPORTS
-try {
-  MINIMAL_VIEWPORTS = require('@storybook/addon-viewport').MINIMAL_VIEWPORTS
-} catch (e) {
-  MINIMAL_VIEWPORTS = {}
-}
 
 export const parameters = {
   viewport: {
-    defaultViewport: 'poiFullHDCanvas100%',
-    viewports: {
+    options: {
       ...MINIMAL_VIEWPORTS,
       'poiFullHDCanvas100%': {
         name: 'Poi Full HD, Canvas 100% ',
@@ -23,19 +16,30 @@ export const parameters = {
     },
   },
   backgrounds: {
-    default: 'Poi dark',
-    values: Object.entries(POI_THEMES).map(([name, theme]) => ({
-      name,
-      value: theme.background,
-    })),
+    options: Object.fromEntries(
+      Object.entries(POI_THEMES).map(([key, theme]) => [
+        key,
+        { name: theme.name, value: theme.background },
+      ]),
+    ),
   },
+}
+
+export const initialGlobals = {
+  viewport: {
+    value: 'poiFullHDCanvas100%',
+    isRotated: false,
+  },
+  backgrounds: {
+    value: 'poiDark',
+  },
+  locale: 'en-US',
 }
 
 export const globalTypes = {
   locale: {
     name: 'Locale',
     description: 'Internationalization locale',
-    defaultValue: 'en-US',
     toolbar: {
       icon: 'globe',
       items: [
@@ -49,4 +53,4 @@ export const globalTypes = {
   },
 }
 
-export const decorators = [withPoiTheme()]
+export const decorators = [withPoiTheme]
