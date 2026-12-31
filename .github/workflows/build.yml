@@ -23,28 +23,32 @@ jobs:
       - name: Checkout Repo
         uses: actions/checkout@v3
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
           node-version-file: '.nvmrc'
+          cache: 'pnpm'
 
       - name: Install node modules
-        uses: bahmutov/npm-install@v1
+        run: pnpm install --frozen-lockfile
 
       - name: Build
-        run: npm run build
+        run: pnpm run build
 
       - name: Lint
-        run: npm run lint -- --max-warnings=0
+        run: pnpm run lint --max-warnings=0
 
       - name: Type check
-        run: npm run typeCheck
+        run: pnpm run typeCheck
 
       - name: Test
-        run: npm run test -- --coverage
+        run: pnpm test --coverage
 
       - name: Build storybook
-        run: npm run build-storybook -- --quiet
+        run: pnpm run build-storybook --quiet
 
       - name: Upload pages artifacts
         # https://github.com/actions/upload-pages-artifact

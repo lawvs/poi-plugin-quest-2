@@ -21,22 +21,26 @@ jobs:
       - name: Checkout Repo
         uses: actions/checkout@v3
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
           node-version-file: '.nvmrc'
+          cache: 'pnpm'
 
       - name: Install node modules
-        uses: bahmutov/npm-install@v1
+        run: pnpm install --frozen-lockfile
 
       - name: Build
-        run: npm run build
+        run: pnpm run build
 
       - name: Lint
-        run: npm run lint -- --max-warnings=0
+        run: pnpm run lint --max-warnings=0
 
       - name: Update
-        run: npm test -- --updateSnapshot
+        run: pnpm test --updateSnapshot
 
       - name: Push Branch
         if: github.ref == 'refs/heads/main'
