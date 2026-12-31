@@ -2,7 +2,8 @@ import type { FilterGroup, FilterRule } from '@fn-sphere/filter'
 
 type PresetLabel = 'Daily sorties' | 'Weekly expeditions' | 'Previous filter'
 export type Preset = { id: string; rule: FilterGroup } & (
-  { name: string } | { nameKey: PresetLabel }
+  | { name: string }
+  | { nameKey: PresetLabel }
 )
 export type PresetState = {
   filterPresets: Preset[]

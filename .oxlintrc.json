@@ -1,0 +1,42 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "unicorn", "oxc", "import"],
+  "categories": {
+    "correctness": "error"
+  },
+  "env": {
+    "browser": true,
+    "node": true,
+    "es2020": true
+  },
+  "ignorePatterns": [
+    "*.js",
+    ".storybook/**",
+    "build/**",
+    "dist/**",
+    "storybook-static/**",
+    "coverage/**",
+    ".agents/**",
+    ".claude/**"
+  ],
+  "rules": {
+    "import/no-cycle": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "no-console": ["warn", { "allow": ["warn", "error"] }],
+    "react/react-in-jsx-scope": "off",
+    "react-hooks/rules-of-hooks": "error",
+    "react-hooks/exhaustive-deps": "warn",
+    "typescript/no-explicit-any": "off",
+    "typescript/ban-ts-comment": "off",
+    "typescript/no-non-null-assertion": "off"
+  },
+  "overrides": [
+    {
+      "files": ["scripts/**", ".github/scripts/**"],
+      "rules": {
+        "no-console": "off"
+      }
+    }
+  ]
+}

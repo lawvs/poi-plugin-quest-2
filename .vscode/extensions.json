@@ -1,6 +1,3 @@
 {
-  "recommendations": [
-    "dbaeumer.vscode-eslint",
-    "streetsidesoftware.code-spell-checker"
-  ]
+  "recommendations": ["oxc.oxc-vscode", "streetsidesoftware.code-spell-checker"]
 }

@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 80,
+  "semi": false,
+  "singleQuote": true,
+  "ignorePatterns": [
+    "build/**",
+    "dist/**",
+    "storybook-static/**",
+    "coverage/**",
+    "i18n/**",
+    "CHANGELOG.md",
+    "pnpm-lock.yaml",
+    ".agents/**",
+    ".claude/**"
+  ]
+}
