@@ -1,13 +1,14 @@
-import type { Meta, Story } from '@storybook/react'
-import React from 'react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
 import { App } from '../App'
 
-export default {
+const meta: Meta<typeof App> = {
   title: 'App',
   component: App,
   argTypes: {},
-} as Meta
+}
 
-const Template: Story = () => <App />
+export default meta
 
-export const Primary = Template.bind({})
+type Story = StoryObj<typeof App>
+
+export const Primary: Story = {}

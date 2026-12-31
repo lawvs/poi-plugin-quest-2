@@ -1,6 +1,6 @@
 // @ts-check
 import i18next from 'i18next'
-import { useEffect } from 'react'
+import React, { useEffect } from 'react'
 import { initReactI18next } from 'react-i18next'
 
 // See react-i18next
@@ -32,7 +32,7 @@ export const createI18nDecorator = ({ options } = { options: {} }) => {
     useEffect(() => {
       i18n.changeLanguage(locale)
     }, [locale])
-    return <Story {...context} />
+    return <Story />
   }
   return withI18n
 }

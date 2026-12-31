@@ -1,13 +1,12 @@
-const { Card } = require('@blueprintjs/core')
-const { makeDecorator } = require('@storybook/addons')
-const styled = require('styled-components').default
-const { useAddonState } = require('@storybook/client-api')
+import { Card } from '@blueprintjs/core'
+import React from 'react'
+import styled from 'styled-components'
 
 // See https://github.com/poooi/poi/blob/da75b507e8f67615a39dc4fdb466e34ff5b5bdcf/views/env-parts/theme.es
 // See https://github.com/poooi/poi-asset-themes
 
-require('poi-asset-themes/dist/blueprint/blueprint-normal.css')
-require('./poi-global.css')
+import 'poi-asset-themes/dist/blueprint/blueprint-normal.css'
+import './poi-global.css'
 
 const PoiPluginContainer = styled.div`
   position: absolute;
@@ -25,8 +24,9 @@ const PoiPluginCard = styled(Card)`
   overflow: auto;
 `
 
-const POI_THEMES = {
-  'Poi dark': {
+export const POI_THEMES = {
+  poiDark: {
+    name: 'Poi dark',
     background: 'rgb(47, 52, 60)',
     container: ({ children }) => (
       <PoiPluginContainer className="bp5-dark">
@@ -36,17 +36,13 @@ const POI_THEMES = {
   },
 }
 
-const withPoiTheme = makeDecorator({
-  name: 'withPoiTheme',
-  parameterName: 'poooi',
-  wrapper: (Story, context) => {
-    const [state] = useAddonState('backgrounds', { name: 'Poi dark' })
-    const PoiContainer = POI_THEMES[state.name].container
-    return <PoiContainer>{Story(context)}</PoiContainer>
-  },
-})
-
-module.exports = {
-  POI_THEMES,
-  withPoiTheme,
+export const withPoiTheme = (Story, context) => {
+  const bg = context.globals.backgrounds
+  const themeKey = typeof bg === 'string' ? bg : bg?.value
+  const PoiContainer = (POI_THEMES[themeKey] ?? POI_THEMES.poiDark).container
+  return (
+    <PoiContainer>
+      <Story />
+    </PoiContainer>
+  )
 }
